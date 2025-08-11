@@ -45,9 +45,9 @@ describe('GitHubCliSafe', () => {
       stderr: { on: jest.fn() }
     };
 
-    mockSpawn = spawn.mockReturnValue(mockChild);
-    fs.writeFile.mockResolvedValue();
-    fs.unlink.mockResolvedValue();
+    mockSpawn = (spawn as any).mockReturnValue(mockChild);
+    (fs.writeFile as any).mockResolvedValue();
+    (fs.unlink as any).mockResolvedValue();
   });
 
   afterEach(() => {

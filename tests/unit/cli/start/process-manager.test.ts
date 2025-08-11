@@ -2,7 +2,7 @@
  * Comprehensive test suite for ProcessManager
  */
 
-import { describe, it, beforeEach, afterEach, expect } from "../../../../test.utils";
+import { describe, it, beforeEach, afterEach, expect, assertRejects } from "../../../test.utils";
 import { ProcessManager } from '../../../../src/cli/commands/start/process-manager.ts';
 import { ProcessStatus, ProcessType } from '../../../../src/cli/commands/start/types.ts';
 
@@ -248,7 +248,7 @@ describe('ProcessManager', () => {
         'orchestrator'
       ];
       
-      expect(startedProcesses.slice(0).toBe(5), expectedOrder.slice(0, 5));
+      expect(startedProcesses.slice(0, 5)).toEqual(expectedOrder.slice(0, 5));
       // Orchestrator might fail due to missing dependencies, that's ok
     });
 

@@ -3,6 +3,9 @@
  * Configure test environment and global settings
  */
 
+// Import Jest globals for setup file
+import { jest } from '@jest/globals';
+
 // Set test environment flags
 process.env.CLAUDE_FLOW_ENV = 'test';
 process.env.NODE_ENV = 'test';
@@ -20,3 +23,51 @@ process.on('unhandledRejection', (reason, promise) => {
     console.error('Unhandled Rejection at:', promise, 'reason:', reason);
   }
 });
+
+// Mock logger for tests to prevent initialization errors
+const mockLogger = {
+  info: jest.fn(),
+  error: jest.fn(),
+  warn: jest.fn(),
+  debug: jest.fn(),
+  trace: jest.fn(),
+  getInstance: () => mockLogger,
+  configure: jest.fn().mockResolvedValue(undefined),
+  level: 'test',
+  format: 'text',
+  destination: 'console'
+};
+
+// Mock the Logger class constructor
+class MockLogger {
+  constructor(config) {
+    this.config = config || { level: 'error', format: 'text', destination: 'console' };
+    return mockLogger;
+  }
+  
+  static getInstance() {
+    return mockLogger;
+  }
+  
+  info = jest.fn()
+  error = jest.fn()
+  warn = jest.fn()
+  debug = jest.fn()
+  trace = jest.fn()
+  configure = jest.fn().mockResolvedValue(undefined)
+  level = 'test'
+  format = 'text'
+  destination = 'console'
+}
+
+// Set up logger mock globally for test environment
+global.mockLogger = mockLogger;
+global.MockLogger = MockLogger;
+
+// Ensure jest globals are available
+global.jest = jest;
+
+// Provide default logger configuration for test environment
+process.env.CLAUDE_FLOW_LOG_LEVEL = 'error';
+process.env.CLAUDE_FLOW_LOG_FORMAT = 'json';
+process.env.CLAUDE_FLOW_LOG_DESTINATION = 'console';

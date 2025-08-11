@@ -1,5 +1,10 @@
 import { jest } from '@jest/globals';
 
+// Re-export Jest globals for easy import
+export { describe, it, beforeEach, afterEach, expect, beforeAll, afterAll } from '@jest/globals';
+
+// Test utilities (initial exports removed to avoid duplicates)
+
 // Mock logger utilities
 export const mockLogger = {
   info: jest.fn(),
@@ -47,6 +52,31 @@ export const createMockAgent = (id: string, type: string = 'test') => ({
   initialize: jest.fn(),
   shutdown: jest.fn()
 });
+
+// Mock logger creation helper
+export const createMockLogger = () => ({
+  info: jest.fn(),
+  error: jest.fn(),
+  warn: jest.fn(),
+  debug: jest.fn(),
+  trace: jest.fn(),
+  getInstance: jest.fn()
+});
+
+
+
+// Async test utilities
+export class AsyncTestUtils {
+  static async waitFor(condition: () => boolean, timeout = 5000) {
+    const start = Date.now();
+    while (!condition() && Date.now() - start < timeout) {
+      await new Promise(resolve => setTimeout(resolve, 10));
+    }
+    if (!condition()) {
+      throw new Error('Condition not met within timeout');
+    }
+  }
+}
 
 export const createMockTask = (id: string, description: string) => ({
   id,
@@ -99,16 +129,10 @@ export const teardownTestEnvironment = () => {
   delete process.env.LOG_LEVEL;
 };
 
-// Re-export commonly used test utilities
-export { jest } from '@jest/globals';
-export { describe, it, test, beforeEach, afterEach, beforeAll, afterAll, expect } from '@jest/globals';
+// Additional test exports
+export { test } from '@jest/globals';
 
 // Export assertion utilities
-export const assert = (condition: boolean, message?: string) => {
-  if (!condition) {
-    throw new Error(message || 'Assertion failed');
-  }
-};
 
 export const assertEquals = (actual: any, expected: any, message?: string) => {
   expect(actual).toEqual(expected);
