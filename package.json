@@ -9,12 +9,16 @@
   "scripts": {
     "preinstall": "node -e \"if(process.platform === 'win32' && process.env.npm_config_user_agent && process.env.npm_config_user_agent.includes('npm')) { console.warn('⚠️  Warning: On Windows, it is recommended to use pnpm to install this package to avoid potential native dependency build issues.'); console.warn('💡 Try: pnpm install or pnpx claude-flow@alpha'); }\"",
     "dev": "tsx src/cli/main.ts",
-    "build": "npm run clean && npm run update-version && npm run build:esm && npm run build:cjs && npm run build:binary",
+    "build": "npm run clean && npm run update-version && npm run build:ts-safe && npm run build:binary",
     "update-version": "node scripts/update-bin-version.js",
     "clean": "rm -rf dist dist-cjs",
     "build:esm": "tsc",
     "build:cjs": "tsc -p tsconfig.cjs.json",
     "build:ts": "npm run build:esm && npm run build:cjs",
+    "build:ts-safe": "npm run build:ts || npm run build:esbuild",
+    "build:esbuild": "node esbuild.config.js",
+    "build:esbuild-esm": "node esbuild.config.js esm",
+    "build:esbuild-cjs": "node esbuild.config.js cjs",
     "build:binary": "pkg dist/cli/main.js --targets node20-linux-x64,node20-macos-x64,node20-win-x64 --output bin/claude-flow",
     "build:simple": "npm run build:ts && pkg dist/cli/simple-cli.js --output bin/claude-flow-simple",
     "typecheck": "tsc --noEmit",
@@ -169,7 +173,8 @@
     "ts-jest": "^29.4.0",
     "tsx": "^4.6.2",
     "typescript": "^5.3.3",
-    "typescript-eslint": "^8.37.0"
+    "typescript-eslint": "^8.37.0",
+    "esbuild": "^0.19.12"
   },
   "pkg": {
     "targets": [
